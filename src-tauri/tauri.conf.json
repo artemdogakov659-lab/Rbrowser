@@ -5,5 +5,5 @@
   "identifier": "com.rbrowser.app",
   "build": { "frontendDist": "../src" },
   "app": { "withGlobalTauri": true, "windows": [] },
-  "bundle": { "active": true, "targets": ["apk"] }
+  "bundle": { "active": true }
 }
