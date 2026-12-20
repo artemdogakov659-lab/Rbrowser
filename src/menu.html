@@ -1,83 +1,72 @@
 <!doctype html>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RBrowser</title>
 <style>
-  *{box-sizing:border-box}
-  :root{--bg:#151922;--fg:#f4f6fb;--accent:#4f8cff;--fs:16px}
-  body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:var(--fs) system-ui,sans-serif}
-  nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:sticky;top:0;z-index:2;padding:8px;gap:6px;background:var(--bg);border-bottom:1px solid #ffffff18}
-  nav button{min-width:0;padding:12px 2px;border:0;border-radius:12px;background:#ffffff0b;color:inherit;opacity:.72;font-size:12px}
-  nav button.on{opacity:1;background:color-mix(in srgb,var(--accent),transparent 82%);outline:1px solid var(--accent)}
-  main{padding:16px;max-width:720px;margin:auto}
-  .b{padding:11px 14px;border:0;border-radius:12px;background:var(--accent);color:white;margin:4px 5px 8px 0;font-weight:600}
-  .row{display:flex;align-items:center;gap:10px;padding:13px 10px;margin:7px 0;border:1px solid #ffffff18;border-radius:13px;background:#ffffff08}
-  .row>div{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-  .row small{display:block;margin-top:3px;opacity:.58;overflow:hidden;text-overflow:ellipsis;font-size:12px}
-  .row .b{flex:0 0 auto;margin:0;padding:8px 11px}
-  h3{margin:22px 2px 8px;opacity:.65;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
-  label{display:block;margin:14px 0;line-height:1.6}
-  input[type=text],input[type=number]{display:block;width:100%;max-width:100%;padding:11px;border:1px solid #ffffff30;border-radius:10px;background:#ffffff10;color:var(--fg)}
-  input[type=color]{width:54px;height:38px;border:0;background:transparent}
-  input[type=checkbox]{accent-color:var(--accent)}
-  .empty{padding:24px 12px;text-align:center;opacity:.6}
-</style>
+*{box-sizing:border-box}
+:root{--bg:#151922;--fg:#f4f6fb;--accent:#4f8cff;--muted:#9ba6b8}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif}
+header{padding:22px 18px 14px;background:linear-gradient(145deg,#202b40,var(--bg));}
+.brand{font-size:25px;font-weight:800;letter-spacing:-.7px}.sub{color:var(--muted);font-size:12px;margin-top:3px}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:9px;position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid #ffffff16}
+nav button{min-width:0;padding:12px 2px;border:0;border-radius:12px;background:#ffffff0b;color:inherit;opacity:.72;font-size:12px}
+nav button.on{opacity:1;background:#4f8cff24;outline:1px solid var(--accent)}
+main{padding:14px;max-width:720px;margin:auto}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:4px 0 18px}
+.b{padding:12px;border:0;border-radius:12px;background:var(--accent);color:white;font-weight:650;font-size:14px}
+.b.secondary{background:#ffffff14;color:var(--fg);border:1px solid #ffffff20}
+.row{display:flex;align-items:center;gap:10px;padding:13px 10px;margin:8px 0;border:1px solid #ffffff18;border-radius:13px;background:#ffffff08}
+.row>div{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.row small{display:block;margin-top:4px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.row .b{flex:0 0 auto;margin:0;padding:8px 11px}
+h3{margin:20px 2px 9px;color:var(--muted);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+label{display:block;margin:14px 0;line-height:1.6}
+input[type=text],input[type=number]{display:block;width:100%;max-width:100%;padding:11px;border:1px solid #ffffff30;border-radius:10px;background:#ffffff10;color:var(--fg)}
+input[type=color]{width:54px;height:38px;border:0;background:transparent}
+input[type=checkbox]{accent-color:var(--accent)}
+.empty{padding:26px 12px;text-align:center;color:var(--muted);border:1px dashed #ffffff25;border-radius:14px}
+</style></head><body>
+<header><div class="brand">RBrowser</div><div class="sub">Ваш браузер · быстрый доступ</div></header>
 <nav id="nav"></nav><main id="view"></main>
 <script>
-const inv = (c, a) => window.__TAURI__.core.invoke(c, a);
-const open = (u) => (location.href = u || "/index.html");
-const h = (tag, props = {}, ...kids) => {
-  const e = document.createElement(tag); Object.assign(e, props); e.append(...kids); return e;
+const inv=(c,a)=>window.__TAURI__.core.invoke(c,a);
+const open=u=>(location.href=u||"/index.html");
+const h=(tag,props={},...kids)=>{const e=document.createElement(tag);Object.assign(e,props);e.append(...kids);return e;};
+const btn=(t,f,secondary=false)=>h("button",{className:"b"+(secondary?" secondary":""),textContent:t,onclick:f});
+const row=(title,sub,onOpen,...acts)=>h("div",{className:"row"},h("div",{onclick:onOpen},title,h("small",{textContent:sub||""})),...acts);
+const labels={tabs:"Вкладки",incognito:"Инкогнито",history:"История",bookmarks:"Закладки"};
+let S,page="tabs";
+const pages={
+ tabs:()=>[
+  h("div",{className:"actions"},btn("＋ Новая вкладка",async()=>{await inv("new_tab",{incognito:false});open("");}),btn("🕶 Новая инкогнито",async()=>{await inv("new_tab",{incognito:true});open("");},true)),
+  ...(S.tabs.length?S.tabs.map(t=>row((t.id===S.active?"● ":"")+(t.title||"Новая вкладка"),t.url||"Пустая вкладка",async()=>open(await inv("switch_tab",{id:t.id})),btn("✕",async()=>{const u=await inv("close_tab",{id:t.id});if(t.id===S.active)open(u);else render();},true))):[h("div",{className:"empty",textContent:"Нет открытых вкладок"})])
+ ],
+ incognito:()=>[
+  h("div",{className:"empty"},h("div",{textContent:"🕶 Приватный режим"}),h("p",{textContent:"Поисковые запросы и страницы из этого режима не добавляются в историю браузера. Это не гарантирует анонимность перед сайтами или провайдером."})),
+  btn("＋ Открыть инкогнито-вкладку",async()=>{await inv("new_tab",{incognito:true});open("");}),
+  h("h3",{textContent:"Инкогнито-вкладки"}),
+  ...S.tabs.filter(t=>t.incognito).map(t=>row(t.title||"Инкогнито",t.url||"Пустая вкладка",async()=>open(await inv("switch_tab",{id:t.id})),btn("✕",async()=>{const u=await inv("close_tab",{id:t.id});if(t.id===S.active)open(u);else render();},true)))
+ ],
+ history:()=>[
+  h("div",{className:"actions"},btn("Очистить историю",async()=>{await inv("clear_history");render();},true)),
+  ...(S.history_enabled?[]:[h("div",{className:"empty",textContent:"Сохранение истории отключено в настройках."})]),
+  h("h3",{textContent:"Поисковые запросы"}),
+  ...[...S.searches].reverse().map(q=>row(q,"Поиск",()=>open(S.settings.search_url.replace("%s",()=>encodeURIComponent(q))))),
+  h("h3",{textContent:"Посещённые страницы"}),
+  ...[...S.history].reverse().map(e=>row(e.title||e.url,e.url,()=>open(e.url))),
+  ...(!S.searches.length&&!S.history.length?[h("div",{className:"empty",textContent:"История пока пуста"})]:[])
+ ],
+ bookmarks:()=>[
+  btn("☆ Добавить / убрать текущую страницу",async()=>{await inv("toggle_bookmark");render();}),
+  ...S.bookmarks.map(b=>row(b.title||b.url,b.url,()=>open(b.url)))
+ ]
 };
-const btn = (t, f) => h("button", { className: "b", textContent: t, onclick: f });
-const row = (title, sub, onOpen, ...acts) =>
-  h("div", { className: "row" }, h("div", { onclick: onOpen }, title, h("small", { textContent: sub })), ...acts);
-const labels = { tabs: "Вкладки", bookmarks: "Закладки", history: "История", settings: "Настройки" };
-let S, page = "tabs";
-const pages = {
-  tabs: () => [
-    btn("+ Новая вкладка", async () => { await inv("new_tab", { incognito: false }); open(""); }),
-    btn("🕶 Инкогнито", async () => { await inv("new_tab", { incognito: true }); open(""); }),
-    ...S.tabs.map((t) => row((t.id === S.active ? "● " : "") + (t.incognito ? "🕶 " : "") + (t.title || "Новая вкладка"),
-      t.incognito ? "Инкогнито" : t.url, async () => open(await inv("switch_tab", { id: t.id })),
-      btn("✕", async () => { const u = await inv("close_tab", { id: t.id }); t.id === S.active ? open(u) : render(); }))),
-  ],
-  bookmarks: () => [
-    btn("⭐ Добавить/убрать текущую", async () => { await inv("toggle_bookmark"); render(); }),
-    ...S.bookmarks.map((b) => row(b.title || b.url, b.url, () => open(b.url))),
-  ],
-  history: () => [
-    ...(S.history_enabled ? [] : [h("p", { textContent: "История отключена." })]),
-    h("h3", { textContent: "Поисковые запросы" }),
-    ...[...S.searches].reverse().map((q) => row(q, "", () => open(S.settings.search_url.replace("%s", () => encodeURIComponent(q))))),
-    h("h3", { textContent: "Посещённые страницы" }),
-    ...[...S.history].reverse().map((e) => row(e.title || e.url, e.url, () => open(e.url))),
-  ],
-  settings: () => {
-    const c = S.settings, msg = h("p");
-    const field = (label, key, type, extra = {}) => h("label", {}, label, h("input", {
-      type, value: c[key], ...extra, oninput: (e) => (c[key] = type === "number" ? +e.target.value : e.target.value),
-    }));
-    return [
-      h("label", {}, h("input", { type: "checkbox", checked: S.history_enabled,
-        onchange: async (e) => { await inv("set_history_enabled", { enabled: e.target.checked }); render(); } }), " Сохранять историю и поисковые запросы"),
-      h("label", {}, h("input", { type: "checkbox", checked: c.clear_on_incognito_close,
-        oninput: (e) => (c.clear_on_incognito_close = e.target.checked) }), " Очищать куки и кэш при закрытии последней инкогнито-вкладки"),
-      field("Цвет фона", "bg", "color"), field("Цвет текста", "fg", "color"), field("Цвет акцента", "accent", "color"),
-      field("Размер шрифта (12–24)", "font_size", "number", { min: 12, max: 24 }), field("Поиск (%s = запрос)", "search_url", "text"),
-      h("p", {}, btn("Сохранить оформление", async () => { try { await inv("set_settings", { settings: c }); render(); } catch (e) { msg.textContent = String(e); } }),
-        btn("Очистить историю", async () => { await inv("clear_history"); render(); })), msg,
-    ];
-  },
-};
-async function render() {
-  S = await inv("get_state");
-  const r = document.documentElement.style;
-  r.setProperty("--bg", S.settings.bg); r.setProperty("--fg", S.settings.fg);
-  r.setProperty("--accent", S.settings.accent); r.setProperty("--fs", S.settings.font_size + "px");
-  nav.replaceChildren(...Object.entries(labels).map(([k, t]) =>
-    h("button", { textContent: t, className: k === page ? "on" : "", onclick: () => { page = k; render(); } })),
-    h("button", { textContent: "✕", onclick: () => open(S.tabs.find((t) => t.id === S.active)?.url) }));
-  view.replaceChildren(...pages[page]());
+async function render(){
+ S=await inv("get_state");
+ const root=document.documentElement.style;
+ root.setProperty("--bg",S.settings.bg);root.setProperty("--fg",S.settings.fg);root.setProperty("--accent",S.settings.accent);
+ nav.replaceChildren(...Object.entries(labels).map(([k,t])=>h("button",{textContent:t,className:k===page?"on":"",onclick:()=>{page=k;render();}})));
+ view.replaceChildren(...pages[page]());
 }
 render();
-</script>
+</script></body></html>
