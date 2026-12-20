@@ -5,5 +5,5 @@
   "identifier": "com.nexora.browser",
   "build": { "frontendDist": "../src" },
   "app": { "withGlobalTauri": true, "windows": [] },
-  "bundle": { "active": true }
+  "bundle": { "active": true, "icon": ["icons/nexora.png"] }
 }
