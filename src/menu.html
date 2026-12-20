@@ -86,7 +86,8 @@ const pages={
 };
 async function render(){
  S=await inv("get_state");
- if(!pages[page])page="tabs";\n const root=document.documentElement.style;
+ if(!pages[page])page="tabs";
+ const root=document.documentElement.style;
  root.setProperty("--bg",S.settings.bg);root.setProperty("--fg",S.settings.fg);root.setProperty("--accent",S.settings.accent);document.body.style.fontSize=S.settings.font_size+"px";document.body.classList.toggle("game-mode",!!S.settings.game_mode);const walls={midnight:"radial-gradient(ellipse at 50% -10%,#1b3153 0,#0a101c 58%)",aurora:"radial-gradient(ellipse at 20% 20%,#124c50 0,transparent 45%),radial-gradient(ellipse at 80% 70%,#32205e 0,transparent 48%),#081521",nebula:"radial-gradient(ellipse at 70% 20%,#49206d 0,transparent 45%),radial-gradient(ellipse at 20% 80%,#123c70 0,transparent 48%),#080b1b",ember:"radial-gradient(ellipse at 50% 25%,#63331f 0,#25172a 42%,#0b101b 80%)",plain:"#0b1220"};document.body.style.background=walls[S.settings.wallpaper]||walls.midnight;
  nav.replaceChildren(...Object.entries(labels).map(([k,t])=>h("button",{textContent:t,className:k===page?"on":"",onclick:()=>{page=k;render();}})));
  view.replaceChildren(...pages[page]());
