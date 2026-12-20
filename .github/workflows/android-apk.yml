@@ -1,0 +1,61 @@
+name: Build RBrowser APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+permissions:
+  contents: read
+
+jobs:
+  android-apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android platform and NDK
+        run: |
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          yes | sdkmanager --licenses >/dev/null || true
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - name: Install Rust and Android target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - name: Cache Rust and Gradle
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli --version '^2' --locked
+      - name: Initialize Android project
+        run: cargo tauri android init --ci
+      - name: Build debug APK for Android phones
+        run: cargo tauri android build --apk --debug --target aarch64
+      - name: Find APK
+        id: apk
+        shell: bash
+        run: |
+          APK=$(find src-tauri/gen/android -type f -name '*.apk' -print -quit)
+          test -n "$APK" || { echo 'APK not found'; exit 1; }
+          mkdir -p dist
+          cp "$APK" dist/RBrowser-debug.apk
+          echo "path=dist/RBrowser-debug.apk" >> "$GITHUB_OUTPUT"
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: RBrowser-Android-APK
+          path: dist/RBrowser-debug.apk
+          if-no-files-found: error
+          retention-days: 7
