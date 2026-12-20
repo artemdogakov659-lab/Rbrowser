@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#10265c"/>
+      <stop offset="0.52" stop-color="#050b20"/>
+      <stop offset="1" stop-color="#111044"/>
+    </linearGradient>
+    <linearGradient id="letter" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#19c6ef"/>
+      <stop offset="0.48" stop-color="#1768f5"/>
+      <stop offset="1" stop-color="#9b35ed"/>
+    </linearGradient>
+    <linearGradient id="orbit" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#08bce9"/>
+      <stop offset="0.55" stop-color="#2584f6"/>
+      <stop offset="1" stop-color="#a32cf0"/>
+    </linearGradient>
+  </defs>
+  <rect x="64" y="64" width="896" height="896" rx="190" fill="url(#bg)"/>
+  <path d="M330 300 Q330 286 348 286 H426 Q449 286 466 304 L668 516 L716 300 Q720 286 738 286 H820 Q838 286 834 306 L752 736 Q748 758 728 758 H664 Q642 758 626 741 L426 532 L382 738 Q378 758 358 758 H276 Q258 758 262 738 Z" fill="url(#letter)"/>
+  <path d="M222 610 C160 704 194 790 318 780 C496 766 742 614 846 492 C926 398 882 322 794 336 C730 346 684 376 654 398 C746 334 852 278 900 326 C968 394 870 518 740 612 C580 730 354 840 224 824 C92 808 106 694 222 610 Z" fill="url(#orbit)"/>
+</svg>
