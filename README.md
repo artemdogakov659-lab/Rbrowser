@@ -1,9 +1,9 @@
-# RBrowser — Android-браузер на Rust + Tauri 2
+# NEXORA — Android-браузер на Rust + Tauri 2
 
 Проект использует системный Android WebView. Это не отдельный браузерный движок.
 
 ## Сборка APK
-Откройте **Actions → Build RBrowser APK → Run workflow**. После успешного запуска скачайте артефакт **RBrowser-Android-APK** и извлеките `RBrowser-debug.apk`.
+Откройте **Actions → Build NEXORA APK → Run workflow**. После успешного запуска скачайте артефакт **NEXORA-Android-APK** и извлеките `NEXORA-debug.apk`.
 
 Workflow автоматически устанавливает Java 17, Android SDK/NDK и Rust, затем собирает debug APK для ARM64.
 
