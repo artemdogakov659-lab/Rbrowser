@@ -29,6 +29,10 @@ struct Settings {
     font_size: u32,
     #[serde(default = "yes")]
     clear_on_incognito_close: bool,
+    #[serde(default)]
+    wallpaper: String,
+    #[serde(default)]
+    game_mode: bool,
 }
 
 impl Default for Settings {
@@ -36,7 +40,7 @@ impl Default for Settings {
         Settings {
             bg: "#222222".into(), fg: "#eeeeee".into(), accent: "#2288dd".into(),
             search_url: "https://duckduckgo.com/?q=%s".into(), font_size: 16,
-            clear_on_incognito_close: true,
+            clear_on_incognito_close: true, wallpaper: "midnight".into(), game_mode: false,
         }
     }
 }
@@ -173,13 +177,13 @@ fn set_history_enabled(s: State<Store>, enabled: bool) {
 }
 
 #[derive(Serialize)]
-struct Ui { bg: String, fg: String, accent: String, search_url: String, font_size: u32, incognito: bool }
+struct Ui { bg: String, fg: String, accent: String, search_url: String, font_size: u32, incognito: bool, wallpaper: String, game_mode: bool }
 
 #[tauri::command]
 fn get_ui(s: State<Store>) -> Ui {
     let d = s.data.lock().unwrap(); let c = &d.settings;
     Ui { bg: c.bg.clone(), fg: c.fg.clone(), accent: c.accent.clone(), search_url: c.search_url.clone(),
-        font_size: c.font_size, incognito: d.tabs.iter().any(|t| t.id == d.active && t.incognito) }
+        font_size: c.font_size, incognito: d.tabs.iter().any(|t| t.id == d.active && t.incognito), wallpaper: c.wallpaper.clone(), game_mode: c.game_mode }
 }
 
 fn hex_ok(c: &str) -> bool {
@@ -195,6 +199,7 @@ fn set_settings(s: State<Store>, settings: Settings) -> Result<(), String> {
         return Err("Поиск: адрес https:// и %s вместо запроса".into());
     }
     if !(12..=24).contains(&settings.font_size) { return Err("Шрифт от 12 до 24".into()); }
+    if !["midnight", "aurora", "nebula", "ember", "plain"].contains(&settings.wallpaper.as_str()) { return Err("Неизвестный вариант обоев".into()); }
     let mut g = s.data.lock().unwrap(); let d = &mut *g;
     d.settings = settings; s.save(d); Ok(())
 }
