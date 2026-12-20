@@ -5,7 +5,7 @@
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#0a101c;--fg:#f2f6ff;--accent:#4b98ff;--muted:#8e9db5;--line:#ffffff16}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#1b3153 0,var(--bg) 58%);color:var(--fg);font:15px Inter,system-ui,-apple-system,sans-serif}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#1b3153 0,var(--bg) 58%);color:var(--fg);font:15px Inter,system-ui,-apple-system,sans-serif}body.game-mode{background:radial-gradient(ellipse at 50% 0%,#073e59 0,#11102c 52%,#050812 100%)}body.game-mode .brand{text-shadow:0 0 12px #00d9ff99,0 0 26px #6b5bff77}body.game-mode nav button.on{border-color:#00d9ff88;box-shadow:0 0 16px #00bfff33}body.game-mode .row{border-color:#00c8ff44;box-shadow:inset 0 0 18px #00bfff0a,0 0 14px #006eff18}body.game-mode .b{background:linear-gradient(120deg,#00bddd,#5d51e8)}
 header{padding:28px 20px 24px;background:linear-gradient(145deg,#263a5b66,transparent);text-align:center;border-bottom:1px solid var(--line)}
 .brand{font-size:27px;font-weight:800;letter-spacing:3px}.sub{color:var(--muted);font-size:12px;margin-top:6px;letter-spacing:.2px}
 nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:12px;position:sticky;top:0;z-index:2;background:#0a101ceF;border-bottom:1px solid var(--line);backdrop-filter:blur(18px)}
@@ -69,23 +69,25 @@ const pages={
   const search=h("input",{type:"text",id:"set-search",value:s.search_url,placeholder:"https://duckduckgo.com/?q=%s"});
   const size=h("input",{type:"range",id:"set-size",min:"12",max:"24",value:s.font_size});
   const sizeText=h("small",{id:"size-value",textContent:s.font_size+" px"});
+  const wallpaper=h("select",{id:"set-wallpaper"});[["midnight","Полночь"],["aurora","Северное сияние"],["nebula","Туманность"],["ember","Закат"],["plain","Минимализм"]].forEach(([v,t])=>wallpaper.append(h("option",{value:v,textContent:t})));wallpaper.value=s.wallpaper||"midnight";
+  const game=h("input",{type:"checkbox",id:"set-game"});game.checked=!!s.game_mode;
   size.oninput=()=>sizeText.textContent=size.value+" px";
   const history=h("input",{type:"checkbox",id:"set-history"});history.checked=S.history_enabled;
   const clear=h("input",{type:"checkbox",id:"set-clear"});clear.checked=s.clear_on_incognito_close!==false;
   const save=btn("Сохранить настройки",async()=>{
-   const settings={...S.settings,bg:bg.value,fg:fg.value,accent:accent.value,search_url:search.value,font_size:Number(size.value),clear_on_incognito_close:clear.checked};
+   const settings={...S.settings,bg:bg.value,fg:fg.value,accent:accent.value,search_url:search.value,font_size:Number(size.value),clear_on_incognito_close:clear.checked,wallpaper:wallpaper.value,game_mode:game.checked};
    try{await inv("set_settings",{settings});await inv("set_history_enabled",{enabled:history.checked});await render();}catch(e){alert(String(e));}
   });
   return [h("div",{className:"empty"},h("strong",{textContent:"Настрой внешний вид"}),h("p",{textContent:"Изменения применяются к стартовой странице и меню браузера."})),
    h("h3",{textContent:"Цвета интерфейса"}),field("Фон",bg),field("Цвет текста",fg),field("Акцентный цвет",accent),
-   h("h3",{textContent:"Отображение"}),field("Размер текста · "+s.font_size+" px",size),sizeText,
+   h("h3",{textContent:"Обои и оформление"}),field("Обои стартовой страницы",wallpaper),field("Игровой режим · футуристичный стиль",game),h("h3",{textContent:"Отображение"}),field("Размер текста · "+s.font_size+" px",size),sizeText,
    h("h3",{textContent:"Поиск и приватность"}),field("Адрес поисковой системы (используй %s для запроса)",search),field("Сохранять историю",history),field("Очищать данные после закрытия последней инкогнито-вкладки",clear),save];
  }
 };
 async function render(){
  S=await inv("get_state");
  if(!pages[page])page="tabs";\n const root=document.documentElement.style;
- root.setProperty("--bg",S.settings.bg);root.setProperty("--fg",S.settings.fg);root.setProperty("--accent",S.settings.accent);document.body.style.fontSize=S.settings.font_size+"px";
+ root.setProperty("--bg",S.settings.bg);root.setProperty("--fg",S.settings.fg);root.setProperty("--accent",S.settings.accent);document.body.style.fontSize=S.settings.font_size+"px";document.body.classList.toggle("game-mode",!!S.settings.game_mode);const walls={midnight:"radial-gradient(ellipse at 50% -10%,#1b3153 0,#0a101c 58%)",aurora:"radial-gradient(ellipse at 20% 20%,#124c50 0,transparent 45%),radial-gradient(ellipse at 80% 70%,#32205e 0,transparent 48%),#081521",nebula:"radial-gradient(ellipse at 70% 20%,#49206d 0,transparent 45%),radial-gradient(ellipse at 20% 80%,#123c70 0,transparent 48%),#080b1b",ember:"radial-gradient(ellipse at 50% 25%,#63331f 0,#25172a 42%,#0b101b 80%)",plain:"#0b1220"};document.body.style.background=walls[S.settings.wallpaper]||walls.midnight;
  nav.replaceChildren(...Object.entries(labels).map(([k,t])=>h("button",{textContent:t,className:k===page?"on":"",onclick:()=>{page=k;render();}})));
  view.replaceChildren(...pages[page]());
 }
