@@ -40,10 +40,10 @@ jobs:
           workspaces: src-tauri -> target
       - name: Install Tauri CLI
         run: cargo install tauri-cli --version '^2' --locked
-      - name: Generate NEXORA app icons
-        run: cargo tauri icon src-tauri/icons/nexora.png
       - name: Initialize Android project
         run: cargo tauri android init --ci
+      - name: Generate NEXORA app icons
+        run: cargo tauri icon src-tauri/icons/nexora.png
       - name: Build debug APK for Android phones
         run: cargo tauri android build --apk --debug --target aarch64
       - name: Find APK
