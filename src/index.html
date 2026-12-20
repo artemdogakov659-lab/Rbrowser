@@ -8,6 +8,8 @@
 :root{color-scheme:dark;--muted:#8794aa;--line:#ffffff16;--panel:#ffffff09;--blue:#368cff}
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 25%,#172b4c 0,#0d1627 40%,#090e19 78%);color:#f4f7fc;font:15px Inter,system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;padding:30px 22px 100px}
 .wrap{width:min(100%,760px);text-align:center;transform:translateY(-2vh)}
+#clock{position:fixed;left:24px;bottom:112px;color:#aabbd4;font:600 16px ui-monospace,monospace;letter-spacing:1.5px;padding:10px 13px;border:1px solid #ffffff16;border-radius:12px;background:#0b1424a8;backdrop-filter:blur(12px);z-index:5}
+body.game-mode{background:radial-gradient(ellipse at 50% 30%,#102d50 0,#080e20 48%,#050812 100%)}body.game-mode h1{color:#d9f6ff;text-shadow:0 0 12px #00c8ff99,0 0 30px #247dff66}body.game-mode .search{border-color:#00c8ff66;box-shadow:0 0 24px #00aaff20,inset 0 0 18px #00aaff0c}body.game-mode .search button{background:linear-gradient(135deg,#00d9ff,#6557ff);box-shadow:0 0 18px #00bfff77}body.game-mode .shortcut{border-color:#00c8ff44;background:linear-gradient(145deg,#102b45dd,#0a1427dd);box-shadow:inset 0 0 20px #00aaff0a,0 0 14px #007bff12}body.game-mode .glyph{background:#00c8ff20;color:#5ee8ff;box-shadow:0 0 15px #00bfff30}body.game-mode #clock{color:#75eaff;border-color:#00c8ff55;box-shadow:0 0 18px #00bfff22}
 
 
 
@@ -37,9 +39,13 @@ h1{font-size:clamp(30px,4vw,42px);letter-spacing:.18em;margin:0;font-weight:760}
 <button class="shortcut" id="settings"><span class="glyph">⚙</span>Настройки</button>
 </div>
 <div class="footer">Быстро. Просто. Без лишнего.</div>
+<div id="clock" aria-label="Текущее время">00:00</div>
 </main>
 <script>
 const inv=(c,a)=>window.__TAURI__.core.invoke(c,a);
+function updateClock(){const d=new Date();document.getElementById("clock").textContent=d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});}
+updateClock();setInterval(updateClock,15000);
+(async()=>{const s=await inv("get_ui").catch(()=>null);if(!s)return;document.body.classList.toggle("game-mode",!!s.game_mode);const walls={midnight:"radial-gradient(ellipse at 50% 25%,#172b4c 0,#0d1627 40%,#090e19 78%)",aurora:"radial-gradient(ellipse at 20% 20%,#124c50 0,transparent 45%),radial-gradient(ellipse at 80% 70%,#32205e 0,transparent 48%),#081521",nebula:"radial-gradient(ellipse at 70% 20%,#49206d 0,transparent 45%),radial-gradient(ellipse at 20% 80%,#123c70 0,transparent 48%),#080b1b",ember:"radial-gradient(ellipse at 50% 25%,#63331f 0,#25172a 42%,#0b101b 80%)",plain:"#0b1220"};document.body.style.background=walls[s.wallpaper]||walls.midnight;})();
 async function go(){const v=document.getElementById('q').value.trim();if(!v)return;const s=await inv('get_ui').catch(()=>({search_url:'https://duckduckgo.com/?q=%s'}));const u=/^https?:\/\//i.test(v)?v:/^[^\s.]+\.[^\s]+$/.test(v)?'https://'+v:s.search_url.replace('%s',()=>encodeURIComponent(v));if(!/^https?:\/\//i.test(v)&&! /^[^\s.]+\.[^\s]+$/.test(v))await inv('report_search',{query:v}).catch(()=>{});location.href=u}
 document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();go()});
 document.getElementById('tabs').onclick=()=>location.href='http://tauri.localhost/menu.html';
