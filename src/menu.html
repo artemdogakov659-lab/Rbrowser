@@ -2,19 +2,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-  :root{--bg:#111;--fg:#eee;--accent:#2288dd;--fs:16px}
-  body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs) sans-serif}
-  nav{display:flex;position:sticky;top:0;background:color-mix(in srgb,var(--bg),#fff 10%)}
-  nav button{flex:1;padding:14px 4px;border:0;background:none;color:inherit;opacity:.6;font-size:14px}
-  nav .on{opacity:1;border-bottom:2px solid var(--accent)}
-  main{padding:12px}
-  .row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--bg),#fff 20%)}
-  .row>div{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-  small{display:block;opacity:.6;overflow:hidden;text-overflow:ellipsis}
-  .b{padding:8px 12px;border:0;border-radius:8px;background:var(--accent);color:#fff;margin:4px 4px 4px 0}
-  h3{opacity:.6;font-size:13px;text-transform:uppercase}
-  label{display:block;margin:12px 0}
-  input[type=text],input[type=number]{width:100%;box-sizing:border-box;padding:8px}
+  *{box-sizing:border-box}
+  :root{--bg:#151922;--fg:#f4f6fb;--accent:#4f8cff;--fs:16px}
+  body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:var(--fs) system-ui,sans-serif}
+  nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:sticky;top:0;z-index:2;padding:8px;gap:6px;background:var(--bg);border-bottom:1px solid #ffffff18}
+  nav button{min-width:0;padding:12px 2px;border:0;border-radius:12px;background:#ffffff0b;color:inherit;opacity:.72;font-size:12px}
+  nav button.on{opacity:1;background:color-mix(in srgb,var(--accent),transparent 82%);outline:1px solid var(--accent)}
+  main{padding:16px;max-width:720px;margin:auto}
+  .b{padding:11px 14px;border:0;border-radius:12px;background:var(--accent);color:white;margin:4px 5px 8px 0;font-weight:600}
+  .row{display:flex;align-items:center;gap:10px;padding:13px 10px;margin:7px 0;border:1px solid #ffffff18;border-radius:13px;background:#ffffff08}
+  .row>div{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .row small{display:block;margin-top:3px;opacity:.58;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+  .row .b{flex:0 0 auto;margin:0;padding:8px 11px}
+  h3{margin:22px 2px 8px;opacity:.65;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+  label{display:block;margin:14px 0;line-height:1.6}
+  input[type=text],input[type=number]{display:block;width:100%;max-width:100%;padding:11px;border:1px solid #ffffff30;border-radius:10px;background:#ffffff10;color:var(--fg)}
+  input[type=color]{width:54px;height:38px;border:0;background:transparent}
+  input[type=checkbox]{accent-color:var(--accent)}
+  .empty{padding:24px 12px;text-align:center;opacity:.6}
 </style>
 <nav id="nav"></nav><main id="view"></main>
 <script>
