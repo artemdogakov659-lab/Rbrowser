@@ -1,0 +1,6 @@
+{
+  "identifier": "remote",
+  "windows": ["main"],
+  "remote": { "urls": ["https://*", "http://*"] },
+  "permissions": ["allow-report-page", "allow-report-search", "allow-get-ui"]
+}
