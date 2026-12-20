@@ -12,17 +12,18 @@ document.addEventListener("DOMContentLoaded", async () => {
   bar.setAttribute("role","navigation");
   Object.assign(bar.style,{
     position:"fixed",left:"0",right:"0",bottom:"0",zIndex:"2147483647",
-    display:"flex",alignItems:"center",gap:"6px",padding:"8px",
-    boxSizing:"border-box",width:"100%",maxWidth:"100%",overflow:"hidden",
-    background:ui.incognito?"#302044":ui.bg,color:ui.fg,
+    display:"flex",alignItems:"center",gap:"8px",padding:"10px 14px calc(10px + env(safe-area-inset-bottom))",
+    boxSizing:"border-box",width:"100%",maxWidth:"100%",overflow:"visible",
+    background:"linear-gradient(180deg, #171d2aeF, #10151fee)",color:ui.fg,
+    borderTop:"1px solid #ffffff20",backdropFilter:"blur(18px)",
     fontSize:ui.font_size+"px"
   });
   const button=(symbol,label,action)=>{
     const b=document.createElement("button");
     b.type="button";b.textContent=symbol;b.title=label;b.setAttribute("aria-label",label);
     Object.assign(b.style,{
-      flex:"0 0 38px",width:"38px",minWidth:"38px",height:"40px",padding:"0",
-      border:"0",borderRadius:"11px",fontSize:"18px",background:ui.accent,color:"#fff"
+      flex:"0 0 42px",width:"42px",minWidth:"42px",height:"42px",padding:"0",
+      border:"1px solid #ffffff18",borderRadius:"14px",fontSize:"19px",background:"#ffffff12",color:"#f4f6fb"
     });
     b.onclick=action;return b;
   };
@@ -31,10 +32,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   input.placeholder=ui.incognito?"Инкогнито · поиск или адрес":"Поиск или адрес";
   input.setAttribute("aria-label","Поиск или адрес");
   Object.assign(input.style,{
-    display:"block",flex:"1 1 0",width:"0",minWidth:"0",maxWidth:"100%",
-    height:"40px",padding:"0 10px",boxSizing:"border-box",
-    border:"1px solid #7775",borderRadius:"11px",outline:"none",
-    fontSize:"14px",background:"#fff",color:"#151515"
+    display:"block",flex:"1 1 auto",width:"min(560px, calc(100% - 116px))",minWidth:"0",maxWidth:"560px",
+    height:"44px",padding:"0 18px",boxSizing:"border-box",
+    border:"1px solid #ffffff26",borderRadius:"999px",outline:"none",
+    fontSize:"15px",background:"#ffffff12",color:"#f4f6fb",textAlign:"center",
+    boxShadow:"0 6px 24px #0005"
   });
   const go=async()=>{
     const v=input.value.trim();if(!v)return;
@@ -48,7 +50,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     location.href=target;
   };
   input.addEventListener("keydown",e=>{if(e.key==="Enter")go();});
-  bar.append(button("‹","Назад",()=>history.back()),input,
+  const spacer=document.createElement("div");
+  Object.assign(spacer.style,{flex:"0 0 42px",width:"42px"});
+  bar.append(button("‹","Назад",()=>history.back()),spacer,input,
     button("↻","Обновить",()=>location.reload()),
     button("▢","Вкладки",()=>{location.href="http://tauri.localhost/menu.html";}));
   document.body.appendChild(bar);
