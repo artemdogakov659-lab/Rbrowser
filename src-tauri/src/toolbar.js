@@ -55,6 +55,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   bar.append(button("‹","Назад",()=>history.back()),spacer,input,
     button("↻","Обновить",()=>location.reload()),
     button("▢","Вкладки",()=>{location.href="http://tauri.localhost/menu.html";}));
+  const clock=document.createElement("div");clock.id="toolbar-clock";clock.textContent="00:00";clock.setAttribute("aria-label","Текущее время");
+  Object.assign(clock.style,{flex:"0 0 76px",width:"76px",minWidth:"76px",textAlign:"center",font:"600 16px ui-monospace,monospace",letterSpacing:"1px",color:"#dceaff",padding:"0 4px",whiteSpace:"nowrap",pointerEvents:"none"});
+  const tick=()=>{clock.textContent=new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});};tick();setInterval(tick,15000);bar.appendChild(clock);
   document.body.appendChild(bar);
   document.body.style.paddingBottom="68px";
 });
