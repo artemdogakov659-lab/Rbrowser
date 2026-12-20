@@ -1,0 +1,78 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root{--bg:#111;--fg:#eee;--accent:#2288dd;--fs:16px}
+  body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs) sans-serif}
+  nav{display:flex;position:sticky;top:0;background:color-mix(in srgb,var(--bg),#fff 10%)}
+  nav button{flex:1;padding:14px 4px;border:0;background:none;color:inherit;opacity:.6;font-size:14px}
+  nav .on{opacity:1;border-bottom:2px solid var(--accent)}
+  main{padding:12px}
+  .row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--bg),#fff 20%)}
+  .row>div{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  small{display:block;opacity:.6;overflow:hidden;text-overflow:ellipsis}
+  .b{padding:8px 12px;border:0;border-radius:8px;background:var(--accent);color:#fff;margin:4px 4px 4px 0}
+  h3{opacity:.6;font-size:13px;text-transform:uppercase}
+  label{display:block;margin:12px 0}
+  input[type=text],input[type=number]{width:100%;box-sizing:border-box;padding:8px}
+</style>
+<nav id="nav"></nav><main id="view"></main>
+<script>
+const inv = (c, a) => window.__TAURI__.core.invoke(c, a);
+const open = (u) => (location.href = u || "/index.html");
+const h = (tag, props = {}, ...kids) => {
+  const e = document.createElement(tag); Object.assign(e, props); e.append(...kids); return e;
+};
+const btn = (t, f) => h("button", { className: "b", textContent: t, onclick: f });
+const row = (title, sub, onOpen, ...acts) =>
+  h("div", { className: "row" }, h("div", { onclick: onOpen }, title, h("small", { textContent: sub })), ...acts);
+const labels = { tabs: "Вкладки", bookmarks: "Закладки", history: "История", settings: "Настройки" };
+let S, page = "tabs";
+const pages = {
+  tabs: () => [
+    btn("+ Новая вкладка", async () => { await inv("new_tab", { incognito: false }); open(""); }),
+    btn("🕶 Инкогнито", async () => { await inv("new_tab", { incognito: true }); open(""); }),
+    ...S.tabs.map((t) => row((t.id === S.active ? "● " : "") + (t.incognito ? "🕶 " : "") + (t.title || "Новая вкладка"),
+      t.incognito ? "Инкогнито" : t.url, async () => open(await inv("switch_tab", { id: t.id })),
+      btn("✕", async () => { const u = await inv("close_tab", { id: t.id }); t.id === S.active ? open(u) : render(); }))),
+  ],
+  bookmarks: () => [
+    btn("⭐ Добавить/убрать текущую", async () => { await inv("toggle_bookmark"); render(); }),
+    ...S.bookmarks.map((b) => row(b.title || b.url, b.url, () => open(b.url))),
+  ],
+  history: () => [
+    ...(S.history_enabled ? [] : [h("p", { textContent: "История отключена." })]),
+    h("h3", { textContent: "Поисковые запросы" }),
+    ...[...S.searches].reverse().map((q) => row(q, "", () => open(S.settings.search_url.replace("%s", () => encodeURIComponent(q))))),
+    h("h3", { textContent: "Посещённые страницы" }),
+    ...[...S.history].reverse().map((e) => row(e.title || e.url, e.url, () => open(e.url))),
+  ],
+  settings: () => {
+    const c = S.settings, msg = h("p");
+    const field = (label, key, type, extra = {}) => h("label", {}, label, h("input", {
+      type, value: c[key], ...extra, oninput: (e) => (c[key] = type === "number" ? +e.target.value : e.target.value),
+    }));
+    return [
+      h("label", {}, h("input", { type: "checkbox", checked: S.history_enabled,
+        onchange: async (e) => { await inv("set_history_enabled", { enabled: e.target.checked }); render(); } }), " Сохранять историю и поисковые запросы"),
+      h("label", {}, h("input", { type: "checkbox", checked: c.clear_on_incognito_close,
+        oninput: (e) => (c.clear_on_incognito_close = e.target.checked) }), " Очищать куки и кэш при закрытии последней инкогнито-вкладки"),
+      field("Цвет фона", "bg", "color"), field("Цвет текста", "fg", "color"), field("Цвет акцента", "accent", "color"),
+      field("Размер шрифта (12–24)", "font_size", "number", { min: 12, max: 24 }), field("Поиск (%s = запрос)", "search_url", "text"),
+      h("p", {}, btn("Сохранить оформление", async () => { try { await inv("set_settings", { settings: c }); render(); } catch (e) { msg.textContent = String(e); } }),
+        btn("Очистить историю", async () => { await inv("clear_history"); render(); })), msg,
+    ];
+  },
+};
+async function render() {
+  S = await inv("get_state");
+  const r = document.documentElement.style;
+  r.setProperty("--bg", S.settings.bg); r.setProperty("--fg", S.settings.fg);
+  r.setProperty("--accent", S.settings.accent); r.setProperty("--fs", S.settings.font_size + "px");
+  nav.replaceChildren(...Object.entries(labels).map(([k, t]) =>
+    h("button", { textContent: t, className: k === page ? "on" : "", onclick: () => { page = k; render(); } })),
+    h("button", { textContent: "✕", onclick: () => open(S.tabs.find((t) => t.id === S.active)?.url) }));
+  view.replaceChildren(...pages[page]());
+}
+render();
+</script>
