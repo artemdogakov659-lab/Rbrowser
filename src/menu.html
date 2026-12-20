@@ -8,7 +8,7 @@
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#1b3153 0,var(--bg) 58%);color:var(--fg);font:15px Inter,system-ui,-apple-system,sans-serif}
 header{padding:28px 20px 24px;background:linear-gradient(145deg,#263a5b66,transparent);text-align:center;border-bottom:1px solid var(--line)}
 .brand{font-size:27px;font-weight:800;letter-spacing:3px}.sub{color:var(--muted);font-size:12px;margin-top:6px;letter-spacing:.2px}
-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px;position:sticky;top:0;z-index:2;background:#0a101ceF;border-bottom:1px solid var(--line);backdrop-filter:blur(18px)}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:12px;position:sticky;top:0;z-index:2;background:#0a101ceF;border-bottom:1px solid var(--line);backdrop-filter:blur(18px)}
 nav button{min-width:0;padding:13px 2px;border:1px solid var(--line);border-radius:13px;background:#ffffff08;color:inherit;opacity:.76;font-size:12px;font-weight:650;transition:.18s}
 nav button.on{opacity:1;background:#398cff24;border-color:#4b98ff88;box-shadow:inset 0 0 0 1px #4b98ff44}
 main{padding:20px 16px 40px;max-width:680px;margin:auto}
@@ -34,8 +34,8 @@ const open=u=>(location.href=u||"/index.html");
 const h=(tag,props={},...kids)=>{const e=document.createElement(tag);Object.assign(e,props);e.append(...kids);return e;};
 const btn=(t,f,secondary=false)=>h("button",{className:"b"+(secondary?" secondary":""),textContent:t,onclick:f});
 const row=(title,sub,onOpen,...acts)=>h("div",{className:"row"},h("div",{onclick:onOpen},title,h("small",{textContent:sub||""})),...acts);
-const labels={tabs:"Вкладки",incognito:"Инкогнито",history:"История",bookmarks:"Закладки"};
-let S,page="tabs";
+const labels={tabs:"Вкладки",incognito:"Инкогнито",history:"История",bookmarks:"Закладки",settings:"Настройки"};
+let S,page=(new URLSearchParams(location.search).get("section")||"tabs");
 const pages={
  tabs:()=>[
   h("div",{className:"actions"},btn("＋ Новая вкладка",async()=>{await inv("new_tab",{incognito:false});open("");}),btn("🕶 Новая инкогнито",async()=>{await inv("new_tab",{incognito:true});open("");},true)),
@@ -59,12 +59,33 @@ const pages={
  bookmarks:()=>[
   btn("☆ Добавить / убрать текущую страницу",async()=>{await inv("toggle_bookmark");render();}),
   ...S.bookmarks.map(b=>row(b.title||b.url,b.url,()=>open(b.url)))
- ]
+ ],
+ settings:()=>{
+  const s=S.settings;
+  const field=(title,control)=>h("label",{},title,control);
+  const bg=h("input",{type:"color",id:"set-bg",value:s.bg});
+  const fg=h("input",{type:"color",id:"set-fg",value:s.fg});
+  const accent=h("input",{type:"color",id:"set-accent",value:s.accent});
+  const search=h("input",{type:"text",id:"set-search",value:s.search_url,placeholder:"https://duckduckgo.com/?q=%s"});
+  const size=h("input",{type:"range",id:"set-size",min:"12",max:"24",value:s.font_size});
+  const sizeText=h("small",{id:"size-value",textContent:s.font_size+" px"});
+  size.oninput=()=>sizeText.textContent=size.value+" px";
+  const history=h("input",{type:"checkbox",id:"set-history"});history.checked=S.history_enabled;
+  const clear=h("input",{type:"checkbox",id:"set-clear"});clear.checked=s.clear_on_incognito_close!==false;
+  const save=btn("Сохранить настройки",async()=>{
+   const settings={...S.settings,bg:bg.value,fg:fg.value,accent:accent.value,search_url:search.value,font_size:Number(size.value),clear_on_incognito_close:clear.checked};
+   try{await inv("set_settings",{settings});await inv("set_history_enabled",{enabled:history.checked});await render();}catch(e){alert(String(e));}
+  });
+  return [h("div",{className:"empty"},h("strong",{textContent:"Настрой внешний вид"}),h("p",{textContent:"Изменения применяются к стартовой странице и меню браузера."})),
+   h("h3",{textContent:"Цвета интерфейса"}),field("Фон",bg),field("Цвет текста",fg),field("Акцентный цвет",accent),
+   h("h3",{textContent:"Отображение"}),field("Размер текста · "+s.font_size+" px",size),sizeText,
+   h("h3",{textContent:"Поиск и приватность"}),field("Адрес поисковой системы (используй %s для запроса)",search),field("Сохранять историю",history),field("Очищать данные после закрытия последней инкогнито-вкладки",clear),save];
+ }
 };
 async function render(){
  S=await inv("get_state");
- const root=document.documentElement.style;
- root.setProperty("--bg",S.settings.bg);root.setProperty("--fg",S.settings.fg);root.setProperty("--accent",S.settings.accent);
+ if(!pages[page])page="tabs";\n const root=document.documentElement.style;
+ root.setProperty("--bg",S.settings.bg);root.setProperty("--fg",S.settings.fg);root.setProperty("--accent",S.settings.accent);document.body.style.fontSize=S.settings.font_size+"px";
  nav.replaceChildren(...Object.entries(labels).map(([k,t])=>h("button",{textContent:t,className:k===page?"on":"",onclick:()=>{page=k;render();}})));
  view.replaceChildren(...pages[page]());
 }
