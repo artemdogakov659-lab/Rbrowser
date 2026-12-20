@@ -1,0 +1,11 @@
+{
+  "identifier": "local",
+  "windows": ["main"],
+  "permissions": [
+    "core:default", "allow-get-state", "allow-report-page",
+    "allow-report-search", "allow-new-tab", "allow-close-tab",
+    "allow-switch-tab", "allow-toggle-bookmark",
+    "allow-clear-history", "allow-set-history-enabled",
+    "allow-get-ui", "allow-set-settings"
+  ]
+}
