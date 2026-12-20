@@ -42,6 +42,31 @@ jobs:
         run: cargo install tauri-cli --version '^2' --locked
       - name: Initialize Android project
         run: cargo tauri android init --ci
+      - name: Create app icon
+        run: |
+          mkdir -p src-tauri/icons
+          python3 - <<'PY'
+          import struct, zlib
+          w = h = 128
+          rows = []
+          for y in range(h):
+              row = bytearray([0])
+              for x in range(w):
+                  dx, dy = x - 64, y - 64
+                  if dx*dx + dy*dy < 42*42:
+                      row.extend((35, 136, 221, 255))
+                  else:
+                      row.extend((25, 30, 40, 255))
+              rows.append(bytes(row))
+          def chunk(kind, data):
+              body = kind + data
+              return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xffffffff)
+          png = b"\\x89PNG\\r\\n\\x1a\\n"
+          png += chunk(b"IHDR", struct.pack(">2I5B", w, h, 8, 6, 0, 0, 0))
+          png += chunk(b"IDAT", zlib.compress(b"".join(rows), 9))
+          png += chunk(b"IEND", b"")
+          open("src-tauri/icons/icon.png", "wb").write(png)
+          PY
       - name: Build debug APK for Android phones
         run: cargo tauri android build --apk --debug --target aarch64
       - name: Find APK
